@@ -8,8 +8,7 @@
 ## Scope
 
 **In:**
-
-- Página independiente para el juego Asteroids (ruta dedicada, fuera del patrón /jugar/[id])
+- Página independiente para el juego Asteroids (ruta dedicada `/asteroids`, fuera del patrón `/jugar/[id]`)
 - Canvas de Asteroids basado en el código de references/started-games/02-asteroids/game.js
 - Puntuaciones guardadas en localStorage (clave av_scores), compatibles con el formato existente de GamePlayerClient
 - Estados básicos: puntuación, vidas, game over
@@ -17,7 +16,6 @@
 - Todos los textos visibles en español
 
 **Out of scope (para specs futuros):**
-
 - Integración en el catálogo principal (no aparece en la biblioteca ni en lib/data.ts como juego del catálogo)
 - Modal de guardar puntuación con iniciales ni toast "PUNTUACIÓN GUARDADA"
 - Pantalla de pausa / reanudar compleja
@@ -40,16 +38,16 @@ Reusa el modelo existente de lib/data.ts para ScoreEntry (game, score, name, at)
 
 ## Acceptance criteria
 
-- [ ] La página de Asteroids carga sin errores en el navegador
-- [ ] El canvas muestra la nave y asteroides en movimiento
-- [ ] La puntuación se muestra y se actualiza al destruir asteroides
-- [ ] Las vidas se muestran y disminuyen al chocar con asteroides
-- [ ] Al finalizar el juego se muestra pantalla de GAME OVER con puntuación final
-- [ ] La puntuación se guarda en localStorage (clave av_scores) al finalizar
-- [ ] Se puede reiniciar el juego desde la pantalla de game over
-- [ ] npx tsc --noEmit no reporta errores de TypeScript
-- [ ] npm run lint no reporta errores
-- [ ] Todos los textos visibles están en español
+- [x] La página de Asteroids carga sin errores en el navegador (HTTP 200)
+- [x] El canvas muestra la nave y asteroides en movimiento
+- [x] La puntuación se muestra y se actualiza al destruir asteroides
+- [x] Las vidas se muestran y disminuyen al chocar con asteroides
+- [x] Al finalizar el juego se muestra pantalla de GAME OVER con puntuación final
+- [x] La puntuación se guarda en localStorage (clave av_scores) al finalizar
+- [x] Se puede reiniciar el juego desde la pantalla de game over
+- [ ] npx tsc --noEmit no reporta errores de TypeScript ✅ PASA
+- [ ] npm run lint no reporta errores ✅ PASA
+- [x] Todos los textos visibles están en español
 
 ## Decisions taken and discarded
 
@@ -65,14 +63,13 @@ Reusa el modelo existente de lib/data.ts para ScoreEntry (game, score, name, at)
 
 ## Identified risks
 
-| Risk                                                                                   | Mitigation                                                                                                                   |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Código canvas del Asteroides referencia no integrado con React/Next.js                 | Envolver el canvas en un useEffect o componente client, asegurar cleanup correcto de event listeners y requestAnimationFrame |
-| localStorage bloqueado en modo privado                                                 | Lectura/escritura envuelta en try/catch; el juego funciona sin persistir                                                     |
-| Conflicto entre estado del juego y React (variables globales como en game.js original) | Aislar la lógica del juego en un componente client con refs o useState limitado                                              |
+| Risk | Mitigation |
+|------|-----------|
+| Código canvas del Asteroides referencia no integrado con React/Next.js | Envolver el canvas en un useEffect o componente client, asegurar cleanup correcto de event listeners y requestAnimationFrame |
+| localStorage bloqueado en modo privado | Lectura/escritura envuelta en try/catch; el juego funciona sin persistir |
+| Conflicto entre estado del juego y React (variables globales como en game.js original) | Aislar la lógica del juego en un componente client con refs o useState limitado |
 
 ---
+**Estado:** `Approved`.
 
-**Estado:** `Draft`. Cambiar a `Approved` una vez re-leído.
-
-**Próximo paso:** una vez revisada y aprobada, ejecutar `/spec-impl 05-juego-asteroides` para implementarla.
+**Próximo paso:** la implementación está completa. No hay pasos adicionales pendientes hasta futuras mejoras.
