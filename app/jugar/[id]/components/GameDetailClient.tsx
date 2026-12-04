@@ -1,16 +1,21 @@
 "use client";
 
-import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 
-import { GAMES, seededScores } from "@/lib/data";
+import { GamesRow, ScoreRow } from "@/lib/supabase/types";
 
-export default function GameDetailClient({ id }: { id: string }) {
+export default function GameDetailClient({
+  game,
+  scores,
+  best,
+  playUrl,
+}: {
+  game: GamesRow;
+  scores: ScoreRow[];
+  best: number;
+  playUrl: string;
+}) {
   const router = useRouter();
-  const game = useMemo(() => GAMES.find((g) => g.id === id), [id]);
-  const scores = useMemo(() => seededScores(id.length * 17 + 3, 10), [id]);
-
-  if (!game) return null;
 
   return (
     <main className="av-main fade-in av-detail">
@@ -41,7 +46,7 @@ export default function GameDetailClient({ id }: { id: string }) {
                   textShadow: "0 0 6px rgba(255,0,110,0.5)",
                 }}
               >
-                {game.best.toLocaleString("es-ES")}
+                {best.toLocaleString("es-ES")}
               </div>
             </div>
             <div>
@@ -60,7 +65,7 @@ export default function GameDetailClient({ id }: { id: string }) {
           <div className="detail-actions">
             <button
               className="btn xl pulse"
-              onClick={() => router.push(`/jugar/${game.id}/player`)}
+              onClick={() => router.push(playUrl)}
             >
               ▶  JUGAR AHORA
             </button>
@@ -74,19 +79,23 @@ export default function GameDetailClient({ id }: { id: string }) {
       <aside>
         <div className="leaderboard">
           <h3>MEJORES PUNTUACIONES</h3>
-          {scores.map((r) => (
+          {scores.map((r, i) => (
             <div
-              key={r.name}
+              key={r.id}
               className={
                 "lb-row" +
-                (r.rank === 1 ? " top1" : r.rank === 2 ? " top2" : r.rank === 3 ? " top3" : "")
+                (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")
               }
             >
-              <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
+              <div className="rk">#{String(i + 1).padStart(2, "0")}</div>
               <div className="pl">
                 {r.name}
                 <div style={{ fontSize: 10, color: "var(--ink-faint)", letterSpacing: "0.1em" }}>
-                  {r.date}
+                  {new Date(r.played_at).toLocaleDateString("es-ES", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                  })}
                 </div>
               </div>
               <div className="sc">{r.score.toLocaleString("es-ES")}</div>

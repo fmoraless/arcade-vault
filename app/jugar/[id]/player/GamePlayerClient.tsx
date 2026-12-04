@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 
-import { GAMES } from "@/lib/data";
+import type { GamesRow } from "@/lib/supabase/types";
 
 const STORAGE_KEY = "av_scores";
 
@@ -26,10 +26,9 @@ function writeScores(scores: Array<{ game: string; score: number; name: string; 
   }
 }
 
-export default function GamePlayerClient({ id }: { id: string }) {
+export default function GamePlayerClient({ game }: { game: GamesRow }) {
   const router = useRouter();
-
-  const game = useMemo(() => GAMES.find((g) => g.id === id), [id]);
+  const id = game.id;
 
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
@@ -58,12 +57,10 @@ export default function GamePlayerClient({ id }: { id: string }) {
 
   const handleSave = () => {
     const all = readScores();
-    all.push({ game: game?.id ?? id, score, name, at: Date.now() });
+    all.push({ game: id, score, name, at: Date.now() });
     writeScores(all);
     setSaved(true);
   };
-
-  if (!game) return null;
 
   return (
     <main className="av-main fade-in">
@@ -96,7 +93,7 @@ export default function GamePlayerClient({ id }: { id: string }) {
             <button className="btn magenta" onClick={endGame}>
               FIN
             </button>
-            <button className="btn ghost" onClick={() => router.push(`/jugar/${game.id}`)}>
+            <button className="btn ghost" onClick={() => router.push(`/jugar/${id}`)}>
               SALIR
             </button>
           </div>
