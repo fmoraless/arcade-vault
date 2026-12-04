@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
+import { createClient } from "@/lib/supabase-client";
+
 const W = 800;
 const H = 600;
 const STORAGE_KEY = "av_scores";
@@ -615,13 +617,25 @@ export default function AsteroidsPage() {
     setInitials("");
   }, []);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (finalScore === null) return;
-    const all = readScores();
-    all.push({ game: "asteroids", score: finalScore, name: initials || "AAA", at: Date.now() });
-    writeScores(all);
-    setShowSaveForm(false);
+    // Guardar en Supabase
+    const supabase = createClient();
+    const { error } = await supabase.from("scores").insert({
+      game_id: "asteroids",
+      score: finalScore,
+      name: initials || "AAA",
+      played_at: new Date().toISOString(),
+    });
+    if (error) {
+      console.error("Error saving score:", error);
+      // Fallback a localStorage
+      const all = readScores();
+      all.push({ game: "asteroids", score: finalScore, name: initials || "AAA", at: Date.now() });
+      writeScores(all);
+    }
     setSaved(true);
+    setShowSaveForm(false);
   };
 
   const handlePlayAgain = () => {
