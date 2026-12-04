@@ -3,9 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
-import type { Game } from "@/lib/data";
+import type { GamesRow } from "@/lib/supabase/types";
 
-const COLOR_CLASS: Record<Game["color"], string> = {
+const COLOR_CLASS: Record<string, string> = {
   cyan: "",
   magenta: "magenta",
   yellow: "yellow",
@@ -16,8 +16,8 @@ export default function GameCard({
   game,
   onPlay,
 }: {
-  game: Game;
-  onPlay?: (game: Game) => void;
+  game: GamesRow;
+  onPlay?: (game: GamesRow) => void;
 }) {
   const router = useRouter();
   const tiltRef = useRef<HTMLDivElement>(null);
