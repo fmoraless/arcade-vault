@@ -8,10 +8,12 @@ export default function GameDetailClient({
   game,
   scores,
   best,
+  playUrl,
 }: {
   game: GamesRow;
   scores: ScoreRow[];
   best: number;
+  playUrl: string;
 }) {
   const router = useRouter();
 
@@ -63,7 +65,7 @@ export default function GameDetailClient({
           <div className="detail-actions">
             <button
               className="btn xl pulse"
-              onClick={() => router.push(`/jugar/${game.id}/player`)}
+              onClick={() => router.push(playUrl)}
             >
               ▶  JUGAR AHORA
             </button>

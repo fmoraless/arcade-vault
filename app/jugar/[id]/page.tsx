@@ -34,11 +34,15 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
   // Calculate best score from top scores
   const best = scores && scores.length > 0 ? scores[0].score : (game as GamesRow).best;
 
+  // Determine play URL: Asteroids has its own page /asteroids
+  const playUrl = id === "asteroids" ? "/asteroids" : `/jugar/${id}/player`;
+
   return (
     <GameDetailClient
       game={game as GamesRow}
       scores={(scores as ScoreRow[]) ?? []}
       best={best}
+      playUrl={playUrl}
     />
   );
 }
