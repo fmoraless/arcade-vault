@@ -379,6 +379,7 @@ let score = 0;
 let lives = 3;
 let level = 1;
 let state: "playing" | "dead" | "gameover" = "playing";
+let paused = false;
 let deadTimer = 0;
 let powerUpSpawned = false;
 let killsSinceSpawn = 0;
@@ -593,7 +594,7 @@ function draw(ctx: CanvasRenderingContext2D) {
 function loop(ts: number) {
   const dt = lastTime === null ? 0 : Math.min((ts - lastTime) / 1000, 0.05);
   lastTime = ts;
-  update(dt);
+  if (!paused) update(dt);
   if (ctxRef.current) draw(ctxRef.current);
   frameId = requestAnimationFrame(loop);
 }
@@ -609,6 +610,7 @@ export default function AsteroidsPage() {
   const [showSaveForm, setShowSaveForm] = useState(false);
   const [saved, setSaved] = useState(false);
   const [initials, setInitials] = useState("");
+  const [isPaused, setIsPaused] = useState(false);
 
   const handleGameOver = useCallback((sc: number) => {
     setFinalScore(sc);
@@ -650,6 +652,12 @@ export default function AsteroidsPage() {
     router.push("/");
   };
 
+  const togglePause = () => {
+    const next = !isPaused;
+    setIsPaused(next);
+    paused = next;
+  };
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -686,6 +694,14 @@ export default function AsteroidsPage() {
         }}
       >
         <canvas ref={canvasRef} width={W} height={H} style={{ display: "block" }} />
+        <div style={{ display: "flex", gap: 10, marginTop: 12, justifyContent: "center" }}>
+          <button className="btn" onClick={togglePause} style={{ width: "120px", padding: "10px" }}>
+            {isPaused ? "REANUDAR" : "PAUSA"}
+          </button>
+          <button className="btn magenta" onClick={handleBack} style={{ width: "120px", padding: "10px" }}>
+            SALIR
+          </button>
+        </div>
         {finalScore !== null && (
           <div
             className="modal-bd"
