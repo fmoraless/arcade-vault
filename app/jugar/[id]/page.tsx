@@ -1,16 +1,14 @@
+import { Suspense } from "react";
 import { GamesRow, ScoreRow } from "@/lib/supabase/types";
 import { notFound } from "next/navigation";
 import GameDetailClient from "./components/GameDetailClient";
 
-export default async function GameDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-
+async function getGameData(id: string) {
   const supabase = await (async () => {
     const { createClient } = await import("@/lib/supabase-client");
     return createClient();
   })();
 
-  // Fetch game
   const { data: game, error: gameError } = await supabase
     .from("games")
     .select("*")
@@ -21,7 +19,6 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
     notFound();
   }
 
-  // Fetch top 10 scores for this game
   const { data: scores, error: scoresError } = await supabase
     .from("scores")
     .select("*")
@@ -31,16 +28,29 @@ export default async function GameDetailPage({ params }: { params: Promise<{ id:
 
   if (scoresError) console.error("Error fetching scores:", scoresError);
 
-  // Calculate best score from top scores
-  const best = scores && scores.length > 0 ? scores[0].score : (game as GamesRow).best;
+  return { game: game as GamesRow, scores: (scores as ScoreRow[]) ?? [] };
+}
 
-  // Determine play URL: Asteroids has its own page /asteroids
-  const playUrl = id === "asteroids" ? "/asteroids" : `/jugar/${id}/player`;
+export default function GameDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div className="av-main fade-in" />}>
+      <GameDetailInner params={params} />
+    </Suspense>
+  );
+}
+
+async function GameDetailInner({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { game, scores } = await getGameData(id);
+
+  const best = scores.length > 0 ? scores[0].score : game.best;
+  const playUrl =
+    id === "asteroids" ? "/asteroids" : id === "tetris" ? "/tetris" : `/jugar/${id}/player`;
 
   return (
     <GameDetailClient
-      game={game as GamesRow}
-      scores={(scores as ScoreRow[]) ?? []}
+      game={game}
+      scores={scores}
       best={best}
       playUrl={playUrl}
     />
