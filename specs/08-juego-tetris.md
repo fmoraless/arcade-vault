@@ -1,6 +1,6 @@
 # SPEC 08 — Integración del juego Tetris
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 06 (06-leaderboard-y-tabla-juegos.md) — implementada
 > **Fecha:** 2026-12-04
 > **Objetivo:** Integrar Tetris (canvas 300×600 desde references/started-games/03-tetris) como juego jugable con id `tetris`, play-page dedicada en `app/tetris/page.tsx`, seed en la tabla `games` de Supabase y conexión al salón de la fama.
@@ -97,13 +97,13 @@ Estado interno del juego (máquina de estados): `score`, `lines`, `level`, `stat
    - Llama `onGameOver(score)` cuando `spawn` colisiona, en lugar de dibujar el overlay canvas de Game Over.
    - Elimina el overlay canvas de Game Over y el texto de reinicio del `draw`; conserva el HUD interno del panel lateral.
    - Limpia los event listeners de teclado y cancela `requestAnimationFrame` en el `return` del `useEffect`.
-   Verificación: `/tetris` carga sin errores de SSR y el juego es jugable con teclado.
+     Verificación: `/tetris` carga sin errores de SSR y el juego es jugable con teclado.
 
 3. **Conectar el guardado de puntuación en `app/tetris/page.tsx`** — al montar el modal de Game Over, leer `localStorage.getItem('av_player_name')` y pre-rellenar el campo nombre. Al confirmar:
    - Guardar el nombre en `localStorage.setItem('av_player_name', name)`.
    - Insertar en `scores` vía cliente de Supabase browser: `{ game_id: 'tetris', score, name }`.
    - Marcar `saved: true` para deshabilitar el botón y evitar doble envío.
-   Verificación: tras una partida, el score aparece en `/jugar/tetris` y en `/salon`; al recargar el nombre está pre-rellenado.
+     Verificación: tras una partida, el score aparece en `/jugar/tetris` y en `/salon`; al recargar el nombre está pre-rellenado.
 
 4. **Verificación final** — `npx tsc --noEmit` y `npm run build` completan sin errores; `npm run lint` sin errores. Verificación: abrir `/games`, `/jugar/tetris`, `/salon` sin errores de consola.
 
@@ -137,11 +137,11 @@ Estado interno del juego (máquina de estados): `score`, `lines`, `level`, `stat
 
 ## Identified risks
 
-| Risk | Mitigation |
-|------|------------|
-| `cover-tetro` no existe como clase CSS | Verificar que `cover-tetro` está definida en `app/globals.css`; si no, crearla antes del paso 2. |
-| `localStorage` bloqueado (modo privado) | Lectura/escritura en try/catch; la app sigue funcionando sin persistir el nombre. |
-| Canvas 300×600 más estrecho que el layout de Asteroids (800×600) | Aceptado: es fidelidad al original; el canvas se centra en la página. |
+| Risk                                                             | Mitigation                                                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `cover-tetro` no existe como clase CSS                           | Verificar que `cover-tetro` está definida en `app/globals.css`; si no, crearla antes del paso 2. |
+| `localStorage` bloqueado (modo privado)                          | Lectura/escritura en try/catch; la app sigue funcionando sin persistir el nombre.                |
+| Canvas 300×600 más estrecho que el layout de Asteroids (800×600) | Aceptado: es fidelidad al original; el canvas se centra en la página.                            |
 
 ## What is **not** in this spec
 
